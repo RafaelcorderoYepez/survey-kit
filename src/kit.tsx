@@ -3,7 +3,7 @@
  * FUENTE ÚNICA: survey-theme-sync/kit/survey-kit.tsx (se copia a src/components/survey-kit.tsx).
  * No editar en cada repo: cambiar aquí y volver a ejecutar scripts/sync.py.
  */
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { Check, CheckCircle2 } from "lucide-react";
 import { cn } from "./lib/cn";
 
@@ -326,6 +326,15 @@ export function ChoiceCard({ active, label, onClick }: { active: boolean; label:
  *  - Elección única corta (p. ej. tono o paleta) → tarjetas de texto en 3 columnas.
  *  - Resto → tarjetas con casilla a la izquierda: 3 por fila si son cortas, 2 si son medianas, 1 si son largas.
  */
+/** Paletas sugeridas, comunes a todas las encuestas (la última opción del selector es una combinación personalizada). */
+export const PALETTE_PRESETS = [
+  "Azul marino / Oro",
+  "Gris pizarra / Azul corporativo",
+  "Verde bosque / Beige",
+  "Negro / Blanco editorial",
+] as const;
+export const PALETTE_CUSTOM_LABEL = "Combinación personalizada";
+
 export const OTHER_PREFIX = "Otros:";
 
 /** ¿Es la entrada "Otros" (con o sin texto)? */
@@ -348,6 +357,8 @@ export function OptionPicker({
   cols,
   other = true,
   otherPlaceholder = "Especifique otros…",
+  custom,
+  customPlaceholder = "Describa su preferencia…",
 }: {
   options: readonly string[];
   value: string | string[];
@@ -357,7 +368,11 @@ export function OptionPicker({
   /** Multi-selección: agrega la opción "Otros" con caja de texto (se guarda como "Otros: texto"). */
   other?: boolean;
   otherPlaceholder?: string;
+  /** Elección única: agrega una última tarjeta con este texto y una caja para escribir una opción propia (se guarda el texto escrito). */
+  custom?: string;
+  customPlaceholder?: string;
 }) {
+  const [customOn, setCustomOn] = useState(() => typeof value === "string" && value !== "" && !options.includes(value));
   const isOn = (o: string) => (multiple ? (value as string[]).includes(o) : value === o);
   const pick = (o: string) => {
     if (!multiple) return onChange(o);
@@ -371,6 +386,38 @@ export function OptionPicker({
         {options.map((o) => (
           <ChoiceButton key={o} label={o} active={isOn(o)} onClick={() => pick(o)} />
         ))}
+      </div>
+    );
+  }
+  if (!multiple && custom && max <= 32) {
+    const text = typeof value === "string" ? value : "";
+    const customActive = customOn || (text !== "" && !options.includes(text));
+    return (
+      <div className="space-y-2">
+        <OptionGrid cols={3}>
+          {options.map((o) => (
+            <ChoiceCard
+              key={o}
+              label={o}
+              active={!customActive && isOn(o)}
+              onClick={() => {
+                setCustomOn(false);
+                pick(o);
+              }}
+            />
+          ))}
+          <ChoiceCard
+            label={custom}
+            active={customActive}
+            onClick={() => {
+              setCustomOn(true);
+              if (options.includes(text)) onChange("");
+            }}
+          />
+        </OptionGrid>
+        {customActive ? (
+          <TextInput value={options.includes(text) ? "" : text} placeholder={customPlaceholder} onChange={(e) => onChange(e.target.value)} />
+        ) : null}
       </div>
     );
   }

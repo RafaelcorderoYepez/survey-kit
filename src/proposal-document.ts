@@ -155,7 +155,7 @@ export function markdownToHtml(md: string): string {
       const cell = (tag: "th" | "td", c: string, k: number) =>
         `<${tag} style="text-align:${align[k] ?? "left"}">${inline(esc(c))}</${tag}>`;
       out.push(
-        `<table><thead><tr>${head.map((c, k) => cell("th", c, k)).join("")}</tr></thead><tbody>${rows
+        `<table${rows.length <= 8 ? ' class="keep"' : ""}><thead><tr>${head.map((c, k) => cell("th", c, k)).join("")}</tr></thead><tbody>${rows
           .map((r) => `<tr>${head.map((_, k) => cell("td", r[k] ?? "", k)).join("")}</tr>`)
           .join("")}</tbody></table>`,
       );
@@ -269,7 +269,10 @@ code{background:var(--muted);padding:1px 5px;border-radius:4px;font-size:9pt}
 pre{background:var(--muted);padding:10px 12px;border-radius:8px;font-size:8.5pt;white-space:pre-wrap;border:1px solid var(--border)}
 blockquote{margin:8px 0 10px;padding:8px 12px;border-left:3px solid var(--copper);background:var(--copper-soft);border-radius:0 8px 8px 0}
 hr{border:0;border-top:1px solid var(--border);margin:16px 0}
-table{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0 12px;font-size:9.5pt;border:1px solid var(--border);border-radius:10px;overflow:hidden;break-inside:avoid}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0 12px;font-size:9.5pt;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+table.keep{break-inside:avoid}
+thead{display:table-header-group}
+tr{break-inside:avoid}
 th{background:var(--muted);color:var(--ink);font-weight:600;padding:7px 10px;border-bottom:1px solid var(--border);font-size:9pt}
 td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top}
 tbody tr:last-child td{border-bottom:0}
