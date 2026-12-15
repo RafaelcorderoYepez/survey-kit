@@ -383,11 +383,12 @@ export function OptionPicker({
       </OptionGrid>
     );
   }
-  const auto: 1 | 2 | 3 = max <= 28 ? 3 : max <= 60 ? 2 : 1;
+  const auto: 1 | 2 | 3 = max <= 28 ? 3 : 2;
   const list = multiple ? (value as string[]) : [];
   const otherEntry = list.find((v) => v === "Otros" || v.startsWith(OTHER_PREFIX));
   const otherOn = otherEntry !== undefined;
-  const otherText = otherEntry && otherEntry.startsWith(OTHER_PREFIX) ? otherEntry.slice(OTHER_PREFIX.length).trim() : "";
+  // Sin recortar: si no, no se pueden escribir espacios al final mientras se tipea.
+  const otherText = otherEntry && otherEntry.startsWith(OTHER_PREFIX) ? otherEntry.slice(OTHER_PREFIX.length).replace(/^ /, "") : "";
   const withoutOther = list.filter((v) => v !== otherEntry);
   return (
     <div className="space-y-2">
