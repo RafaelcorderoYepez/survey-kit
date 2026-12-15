@@ -115,6 +115,26 @@ export function SurveyStepper({
   );
 }
 
+/* ───────────── Encabezado de la encuesta ───────────── */
+const WORDS = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"];
+
+/** "Seis pasos para levantar su presencia digital … de su {negocio} en Santiago." */
+export function heroSubtitle(steps: number, business: string) {
+  const w = WORDS[steps] ?? String(steps);
+  const cap = w.charAt(0).toUpperCase() + w.slice(1);
+  return `${cap} pasos para levantar su presencia digital y los cuellos de botella operativos de su ${business} en Santiago.`;
+}
+
+/** Título y bajada que se muestran sobre el stepper en todos los pasos. */
+export function SurveyHero({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <div className="text-center">
+      <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+      <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">{subtitle}</p>
+    </div>
+  );
+}
+
 /* ───────────── Secciones ───────────── */
 export function Section({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
   return (
@@ -228,11 +248,23 @@ export function ToggleRow({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <div className={cn("flex items-start gap-4 rounded-xl border p-4 transition", checked ? "border-primary/50 bg-primary/6" : "border-border bg-card")}>
-      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent/25 text-accent-foreground">{icon}</span>
+    <div
+      className={cn(
+        "flex items-start gap-4 rounded-xl border p-4 transition-colors duration-200",
+        checked ? "border-primary bg-secondary/70" : "border-border bg-card",
+      )}
+    >
+      <span
+        className={cn(
+          "grid size-11 shrink-0 place-items-center rounded-xl transition-colors",
+          checked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+        )}
+      >
+        {icon}
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">{title}</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{subtitle}</p>
+        <p className="font-display text-base font-semibold text-foreground">{title}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
       </div>
       <button
         type="button"
@@ -245,6 +277,100 @@ export function ToggleRow({
         <span className={cn("absolute top-0.5 size-5 rounded-full bg-card shadow transition-all", checked ? "left-[22px]" : "left-0.5")} />
       </button>
     </div>
+  );
+}
+
+/** Rejilla de opciones: 1, 2 o 3 columnas desde pantallas ≥ sm. */
+export function OptionGrid({ cols = 2, children }: { cols?: 1 | 2 | 3; children: ReactNode }) {
+  const c = cols === 3 ? "sm:grid-cols-3" : cols === 2 ? "sm:grid-cols-2" : "";
+  return <div className={cn("grid gap-2", c)}>{children}</div>;
+}
+
+/** Elección corta (p. ej. Sí / No). */
+export function ChoiceButton({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "rounded-lg border px-4 py-2 text-sm font-semibold transition",
+        active ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card text-muted-foreground",
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+/** Elección única en tarjeta de texto (p. ej. tono de marca). */
+export function ChoiceCard({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "rounded-xl border px-3 py-3 text-sm font-semibold transition",
+        active ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:border-primary/40",
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+/**
+ * Selector estándar de la familia de encuestas (aspecto de veterinarias):
+ *  - Sí / No → botones compactos.
+ *  - Elección única corta (p. ej. tono o paleta) → tarjetas de texto en 3 columnas.
+ *  - Resto → tarjetas con casilla a la izquierda: 3 por fila si son cortas, 2 si son medianas, 1 si son largas.
+ */
+export function OptionPicker({
+  options,
+  value,
+  onChange,
+  multiple = false,
+  cols,
+}: {
+  options: readonly string[];
+  value: string | string[];
+  onChange: (next: any) => void;
+  multiple?: boolean;
+  cols?: 1 | 2 | 3 | undefined;
+}) {
+  const isOn = (o: string) => (multiple ? (value as string[]).includes(o) : value === o);
+  const pick = (o: string) => {
+    if (!multiple) return onChange(o);
+    const arr = value as string[];
+    onChange(arr.includes(o) ? arr.filter((a) => a !== o) : [...arr, o]);
+  };
+  const max = Math.max(...options.map((o) => o.length));
+  if (!multiple && options.length === 2 && max <= 3) {
+    return (
+      <div className="flex gap-2">
+        {options.map((o) => (
+          <ChoiceButton key={o} label={o} active={isOn(o)} onClick={() => pick(o)} />
+        ))}
+      </div>
+    );
+  }
+  if (!multiple && max <= 32) {
+    return (
+      <OptionGrid cols={3}>
+        {options.map((o) => (
+          <ChoiceCard key={o} label={o} active={isOn(o)} onClick={() => pick(o)} />
+        ))}
+      </OptionGrid>
+    );
+  }
+  const auto: 1 | 2 | 3 = max <= 28 ? 3 : max <= 60 ? 2 : 1;
+  return (
+    <OptionGrid cols={cols ?? auto}>
+      {options.map((o) => (
+        <CheckCard key={o} label={o} checked={isOn(o)} onToggle={() => pick(o)} />
+      ))}
+    </OptionGrid>
   );
 }
 

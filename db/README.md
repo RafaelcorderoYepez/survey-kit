@@ -32,3 +32,13 @@ Los admins locales de cada survey siguen funcionando (se guarda también en el n
 ## Pruebas
 `tests/` contiene las pruebas SQL (25 comprobaciones de roles, RLS, backfill y triggers) para ejecutar en un Postgres local:
 `psql -f tests/00_supabase_stub.sql`, luego `000`, `tests/01_legacy_submissions.sql`, `001`, `002` y `tests/02_rls_tests.sql`.
+
+## Acceso del consultor (único para todo)
+
+Los surveys y el panel usan **la misma cuenta de Supabase** del paso 3. No hay contraseñas en el código.
+
+- Cada survey pide iniciar sesión en su pantalla de administración y deja entrar **solo** a usuarios con rol `admin`
+  (tabla `public.user_roles`). Si la cuenta existe pero no es admin, se rechaza.
+- Necesitan `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (ver `.env.example`). Sin ellas el acceso queda **cerrado**.
+- Para dar acceso a otro consultor: créalo en Authentication › Users y agrega su fila en `user_roles`
+  (`insert into public.user_roles (user_id, role) values ('<uuid>', 'admin');`).

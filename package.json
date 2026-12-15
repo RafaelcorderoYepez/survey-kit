@@ -1,19 +1,29 @@
 {
   "name": "survey-kit",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Tema, componentes, sincronización de leads y documento de propuesta compartidos por los surveys de consultoría.",
   "private": true,
   "type": "module",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
-    "./theme.css": { "style": "./src/theme.css", "default": "./src/theme.css" },
+    "./theme.css": {
+      "style": "./src/theme.css",
+      "default": "./src/theme.css"
+    },
     "./kit": "./src/kit.tsx",
     "./ui/*": "./src/ui/*.tsx",
     "./proposal": "./src/proposal-document.ts",
-    "./lead-sync": "./src/lead-sync.ts"
+    "./lead-sync": "./src/lead-sync.ts",
+    "./auth": "./src/consultant-auth.tsx"
   },
-  "files": ["src", "db", "STYLE_GUIDE.md"],
+  "files": [
+    "src",
+    "db",
+    "STYLE_GUIDE.md"
+  ],
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -27,6 +37,8 @@
     "react": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@supabase/supabase-js": { "optional": true }
+    "@supabase/supabase-js": {
+      "optional": true
+    }
   }
 }

@@ -8,6 +8,7 @@ Tema, componentes, sincronización de leads y documento de propuesta compartidos
 | `survey-kit/ui/button` · `input` · `textarea` · `select` | shadcn restilizado |
 | `survey-kit/kit` | `SurveyHeader`, `SurveyStepper`, `Field`, `TextInput`, `CheckCard`, `PrimaryButton`… |
 | `survey-kit/proposal` | `printProposal({ title, markdown, sector, clientName })` |
+| `survey-kit/auth` | `ConsultantGate`, `ConsultantLogin`, `useConsultantSession`, `signOutConsultant`: acceso único del consultor (Supabase, rol admin) |
 | `survey-kit/lead-sync` | `submitLead(...)` hacia la tabla común `leads` de Supabase |
 
 `db/` contiene las migraciones SQL y sus pruebas (ver `db/README.md`).
